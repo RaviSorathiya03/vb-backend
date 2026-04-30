@@ -1,0 +1,56 @@
+const express = require('express');
+const { validateToken } = require('@/middleware/auth');
+
+const authRoutes = require('./auth.route');
+const productRoutes = require('./product.route');
+const partyRoutes = require('./party.route');
+const transactionRoutes = require('./transaction.route');
+const orderRoutes = require('./order.route');
+const userRoutes = require('./user.route');
+const storeRoutes = require('./store.route');
+const productCategoryRoutes = require('./productCategory.route');
+const inventoryRoutes = require('./inventoryTransaction.route');
+const accountRoutes = require('./account.route');
+const noteRoutes = require('./note.route');
+const reminderRoutes = require('./reminder.route');
+const stockTransferRoutes = require('./stockTransfer.route');
+const barcodeRoutes = require('./barcode.route');
+const accountTransactionRoutes = require('./accountTransaction.route');
+const productSchemaRoutes = require('./productSchema.route');
+const productConversionRoutes = require('./productConversion.route');
+const whatsappRoutes = require('./whatsapp.route');
+const metaRoutes = require('./meta.route');
+const fileRoutes = require('./file.route');
+const employeeRoutes = require('./employee.route');
+const analyticsRoutes = require('./analytics.route');
+const notificationRoutes = require('./notification.route');
+const arrivalRoutes = require('./arrival.route');
+
+const router = express.Router();
+
+router.use('/', authRoutes);
+router.use('/users', validateToken, userRoutes);
+router.use('/stores', validateToken, storeRoutes);
+router.use('/product-categories', validateToken, productCategoryRoutes);
+router.use('/products', validateToken, productRoutes);
+router.use('/parties', validateToken, partyRoutes);
+router.use('/transactions', validateToken, transactionRoutes);
+router.use('/orders', validateToken, orderRoutes);
+router.use('/inventory-transactions', validateToken, inventoryRoutes);
+router.use('/accounts', validateToken, accountRoutes);
+router.use('/notes', validateToken, noteRoutes);
+router.use('/reminders', validateToken, reminderRoutes);
+router.use('/stock-transfers', validateToken, stockTransferRoutes);
+router.use('/barcodes', validateToken, barcodeRoutes);
+router.use('/account-transactions', validateToken, accountTransactionRoutes);
+router.use('/product-schemas', validateToken, productSchemaRoutes);
+router.use('/product-conversions', validateToken, productConversionRoutes);
+router.use('/whatsapp', whatsappRoutes);
+router.use('/files', fileRoutes);
+router.use('/employees', validateToken, employeeRoutes);
+router.use('/meta', metaRoutes);
+router.use('/analytics', analyticsRoutes);
+router.use('/notifications', validateToken, notificationRoutes);
+router.use('/arrivals', validateToken, arrivalRoutes);
+
+module.exports = router;

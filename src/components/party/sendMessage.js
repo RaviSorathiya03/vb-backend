@@ -1,0 +1,51 @@
+const Joi = require('joi');
+const Database = require('@/service/database');
+const Schema = require('@/config/validationSchema');
+
+const ServerError = require('@/utils/serverError');
+const WhatsAppService = require('@/service/whatsapp');
+// send file
+
+exports.validationSchema = {
+  params: Joi.object({
+    party_id: Schema.uuid().required(),
+  }),
+  body: Joi.object({
+    message: Joi.string().max(5000).allow('', null).optional(),
+  }),
+};
+
+exports.controller = async (req, res, next) => {
+  const { party_id } = req.params;
+  const { message } = req.body;
+
+  if (!WhatsAppService.isEnabled) throw new ServerError('NOT_FOUND', 'Whatsapp service is not enabled');
+
+  const db = await Database.getConnection();
+
+  try {
+
+    const party = await db.queryOne(`
+      SELECT
+        p.id,
+        p.phone_number,
+        p.store_id,
+        s.whatsapp_id
+      FROM parties p
+      JOIN stores s ON s.id = p.store_id
+      WHERE p.id = $1
+      `, [party_id]);
+
+    if (!party) throw new ServerError('NOT_FOUND', 'Party not found');
+
+    const client = WhatsAppService.getClientConnection(party.whatsapp_id);
+    if (!client) throw new ServerError('NOT_FOUND', 'Whatsapp client not found');
+
+    await client.sendMessage(`91${party.phone_number}@c.us`, message);
+
+    res.status(204).end();
+
+  } finally {
+    db.release();
+  }
+};
